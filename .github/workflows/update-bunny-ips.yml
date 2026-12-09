@@ -2,8 +2,11 @@ name: Update Bunny CDN IP Lists
 
 on:
   schedule:
+    # Twice a day, Mon to Fri
     - cron: '5 2,14 * * 1-5'
   workflow_dispatch:
+
+# Required: the default GITHUB_TOKEN is read-only, git push would fail with exit 128.
 permissions:
   contents: write
 
@@ -16,6 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # v5 runs on Node 24; v4 is node20 (deprecated on hosted runners).
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
@@ -41,8 +45,10 @@ jobs:
             git commit -m "chore: update Bunny CDN IP lists (auto)"
             git push
             echo "changed=true" >> $GITHUB_OUTPUT
+            echo "Changes committed and pushed."
           else
             echo "changed=false" >> $GITHUB_OUTPUT
+            echo "No changes to commit."
           fi
 
       - name: Set Release Date
@@ -50,6 +56,7 @@ jobs:
 
       - name: Create Release
         if: steps.commit.outputs.changed == 'true'
+        # v3 runs on Node 24; the v2 line is still node20.
         uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ env.RELEASE_DATE }}
